@@ -137,7 +137,7 @@ class EIB_Connection {
 				'verifier' => $verifier,
 				'state'    => $state,
 			),
-			12 * HOUR_IN_SECONDS // so lange wie der Bestätigungslink der Registrierung im Portal.
+			2 * HOUR_IN_SECONDS // Zeit für Registrierung bzw. Anmeldung; danach einfach neu verbinden.
 		);
 		$ffid    = EIB_Incidents::unit();
 		$connect = add_query_arg(
