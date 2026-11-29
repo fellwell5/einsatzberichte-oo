@@ -1,44 +1,50 @@
 === Einsatzberichte OOE ===
 Contributors: fellwell5
-Tags: einsatzberichte, feuerwehr, einsatz, presse
-Requires at least: 3.0.1
+Tags: feuerwehr, einsatzberichte, oberoesterreich, einsatz, ooelfv
+Requires at least: 5.8
 Tested up to: 7.0
-Requires PHP: 5.6
+Requires PHP: 7.4
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
- 
-Einsatzberichte OOE wurde für eine einfache Verknüpfung und Datenabfrage vom LFK-Intranet erstellt.
- 
+
+Verknüpft Beiträge mit Einsätzen der Feuerwehren in Oberösterreich und zeigt Einsätze, Statistiken und eine Jahresübersicht.
+
 == Description ==
-Einsatzberichte OOE wurde für eine einfache Verknüpfung und Datenabfrage vom LFK-Intranet erstellt.
 
-Verknüpfe deine Berichte/Beiträge mit Einsätzen vom LFK (Klicke auf Beitrag bearbeiten oder erstelle einen neuen).
-Füge das Widget zu deiner Seitenleiste hinzu. Hier kannst du auch viele Einstellungen treffen.
-Füge den Shortcode [eib_jahresuebersicht] als Text in einem Beitrag oder einer Seite ein. An dieser Stelle wird automatisch eine Jahresübersicht deiner Einsätze erstellt.
+* Beim Bearbeiten eines Beitrags einen Einsatz der eigenen Feuerwehr auswählen und so den Bericht mit dem Einsatz verknüpfen.
+* Widgets: letzte Einsätze der eigenen Feuerwehr (mit Link zum Bericht), laufende Einsätze in Oberösterreich, Statistik des laufenden Jahres, Link zur Live-Karte.
+* Shortcode `[eib_jahresuebersicht]`: alle Einsätze eines Jahres als Tabelle, optional mit Diagramm nach Einsatzart.
 
-Einsätze werden ab dem 20. Jänner 2016 angezeigt. (Ab hier speichert unsere umfangreiche Datenbank)
- 
+Einsätze sind ab dem 20. Jänner 2016 verfügbar.
+
 == Installation ==
-1. Lade die .zip-Datei in das Verzeichnis /wp-content/plugins
-2. Aktiviere das Plugin über die Pluginseite von Wordpress
-3. Navigiere im Adminpanel auf die Seite "EIB-Konfig" (unten in der Seitenleiste) und wähle dort deine Feuerwehr aus und klicke auf Speichern.
 
-== Localization ==
-* German (default) - always included
+1. Plugin installieren und aktivieren.
+2. Im Adminbereich „EIB-Konfig“ öffnen, die eigene Feuerwehr wählen und speichern.
+3. Widgets hinzufügen oder den Shortcode `[eib_jahresuebersicht]` in eine Seite einfügen.
 
-== Screenshots ==
-1. Die Ansicht der Jahresübersicht. Diese Ansicht wird mit dem Shortcode [eib_jahresuebersicht] erstellt. Einfach den Code (mit den Klammern) in einen Beitrag oder eine Seite kopieren und die Ansicht generiert sich automatisch.
-2. Dieses Auswahl-Feld sehen Sie am Ende der Beitrag erstellen-Seite, hier wird ein Einsatz mit einem Bericht verknüft.
-3. Diese zwei Widgets stehen zur Verfügung und können in die Seitenleisten des Blogs eingebunden und konfiguriert werden.
-4. Die einfache Einstellungs-Seite des Plugins: Feuerwehrname auswählen und wenn der Haken bei Statistiken anzeigen gesetzt ist, wird der runde Chart mit Einsatzarten angezeigt.
-5. Auch ein Einsatzkarten-Widget steht zur Verfügung. Der Hintergrund kann auf weiß oder eine Unwetterkarte geändert werden.
+== Datenquelle und Datenschutz ==
 
-== Disclaimer ==
-Die Einsatzdaten werden von einer externen Seite geladen!
-An die Adresse https://einsatzinfo.cloud wird die von dir ausgewählte Feuerwehr übertragen und die Einsatzdaten empfangen.
-Beispiel der übertragenen Daten: "FF Gallneukirchen"
+Die Einsatzdaten kommen von der API von feuerwehr.autos (https://api.feuerwehr.autos), betrieben von der mount IT GmbH. Grundlage ist der öffentliche Einsatzfeed des OÖ Landesfeuerwehrverbandes; das Plugin ist kein Angebot des Landesfeuerwehrverbandes und ersetzt keine Alarmierung.
+
+* Bei jeder Abfrage überträgt der Server deiner Website die gewählte Feuerwehr (FFID) und die Adresse deiner Website (im User-Agent); Besucher deiner Website verbinden sich nicht mit feuerwehr.autos, außer sie klicken einen Link.
+* Beim Speichern der Einstellungen fordert das Plugin einmalig einen API-Schlüssel an und überträgt dafür Name und Adresse der Website, die gewählte Feuerwehr und die Plugin-Version.
+* Die Antworten werden in WordPress zwischengespeichert (wenige Minuten, ältere Jahre einen Tag).
+* Datenschutzerklärung: https://feuerwehr.autos/datenschutz · Impressum: https://feuerwehr.autos/impressum
 
 == Changelog ==
+
+= 1.0.0 =
+* Neue Datenquelle: API v1 von feuerwehr.autos (api.feuerwehr.autos) statt der alten Endpunkte von einsatzinfo
+* Keine genauen Einsatzadressen mehr; der Ort ist die Gemeinde
+* Alle Ausgaben escaped, Einstellungen und Einsatznummer werden geprüft, Rechte nur für Administratoren
+* Zeitzone wird nicht mehr global gesetzt (Datum über wp_date)
+* Jahresübersicht lädt das Jahr über die REST-API von WordPress statt über einen eigenen Aufruf beim Seitenaufbau
+* Widget „Einsatzkarte“: statt des Kartenbilds die Zahl der laufenden Einsätze mit Link zur Live-Karte
+* Statistik-Widget: sonstige Einsätze wurden falsch gezählt
+* Font Awesome entfernt (kleineres Plugin), Skripte nur dort geladen, wo sie gebraucht werden
+* Beim Löschen des Plugins werden Einstellungen und Schlüssel entfernt
 
 = 0.2.1 =
 * Einsatzart SELBST für selbstständige Einsätze hinzugefügt

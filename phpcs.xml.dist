@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<ruleset name="Einsatzberichte OOE">
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/js/*</exclude-pattern>
+	<exclude-pattern>/css/*</exclude-pattern>
+	<arg name="extensions" value="php"/>
+	<arg value="s"/>
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="5.8"/>
+	<rule ref="WordPress-Extra">
+		<!-- Klassennamen der Widgets bleiben wie in 0.x, sonst verschwinden eingerichtete Widgets -->
+		<exclude name="PEAR.NamingConventions.ValidClassName"/>
+		<exclude name="WordPress.Files.FileName"/>
+		<!-- Texte sind deutsch und nicht übersetzt -->
+		<exclude name="WordPress.WP.I18n"/>
+	</rule>
+	<rule ref="WordPress.Security"/>
+</ruleset>
