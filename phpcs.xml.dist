@@ -4,16 +4,23 @@
 	<exclude-pattern>/vendor/*</exclude-pattern>
 	<exclude-pattern>/js/*</exclude-pattern>
 	<exclude-pattern>/css/*</exclude-pattern>
+	<exclude-pattern>/blocks/*.js</exclude-pattern>
+	<exclude-pattern>/.wordpress-org/*</exclude-pattern>
 	<arg name="extensions" value="php"/>
 	<arg value="s"/>
 	<config name="testVersion" value="7.4-"/>
-	<config name="minimum_wp_version" value="5.8"/>
+	<config name="minimum_wp_version" value="6.1"/>
 	<rule ref="WordPress-Extra">
 		<!-- Klassennamen der Widgets bleiben wie in 0.x, sonst verschwinden eingerichtete Widgets -->
 		<exclude name="PEAR.NamingConventions.ValidClassName"/>
 		<exclude name="WordPress.Files.FileName"/>
-		<!-- Texte sind deutsch und nicht übersetzt -->
-		<exclude name="WordPress.WP.I18n"/>
 	</rule>
 	<rule ref="WordPress.Security"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="einsatzberichte-oo"/>
+			</property>
+		</properties>
+	</rule>
 </ruleset>

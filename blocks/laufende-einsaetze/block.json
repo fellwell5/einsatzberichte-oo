@@ -1,0 +1,67 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "einsatzberichte-oo/laufende-einsaetze",
+	"version": "1.1.0",
+	"title": "Laufende Einsätze",
+	"category": "widgets",
+	"icon": "warning",
+	"description": "Laufende Feuerwehreinsätze in Oberösterreich oder im eigenen Bezirk.",
+	"keywords": [
+		"feuerwehr",
+		"einsatz",
+		"laufend",
+		"live"
+	],
+	"textdomain": "einsatzberichte-oo",
+	"attributes": {
+		"titel": {
+			"type": "string"
+		},
+		"anzahl": {
+			"type": "integer",
+			"default": 5
+		},
+		"nurBezirk": {
+			"type": "boolean",
+			"default": false
+		},
+		"zeigeDatum": {
+			"type": "boolean",
+			"default": true
+		},
+		"zeigeFeuerwehren": {
+			"type": "boolean",
+			"default": true
+		},
+		"verlinken": {
+			"type": "boolean",
+			"default": true
+		},
+		"zeigeFarben": {
+			"type": "boolean",
+			"default": true
+		},
+		"farbschema": {
+			"type": "string",
+			"enum": [
+				"auto",
+				"hell",
+				"dunkel"
+			],
+			"default": "auto"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "eib-blocks-editor",
+	"editorStyle": "eib-app"
+}

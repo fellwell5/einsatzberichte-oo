@@ -1,0 +1,66 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "einsatzberichte-oo/letzte-einsaetze",
+	"version": "1.1.0",
+	"title": "Letzte Einsätze",
+	"category": "widgets",
+	"icon": "list-view",
+	"description": "Die letzten Einsätze der gewählten Feuerwehr, verknüpft mit den Berichten auf dieser Website.",
+	"keywords": [
+		"feuerwehr",
+		"einsatz",
+		"einsatzberichte"
+	],
+	"textdomain": "einsatzberichte-oo",
+	"attributes": {
+		"titel": {
+			"type": "string"
+		},
+		"anzahl": {
+			"type": "integer",
+			"default": 5
+		},
+		"zeigeDatum": {
+			"type": "boolean",
+			"default": true
+		},
+		"zeigeOhneBericht": {
+			"type": "boolean",
+			"default": true
+		},
+		"zeigeBerichtSymbol": {
+			"type": "boolean",
+			"default": true
+		},
+		"zeigeFeuerwehren": {
+			"type": "boolean",
+			"default": false
+		},
+		"zeigeFarben": {
+			"type": "boolean",
+			"default": true
+		},
+		"farbschema": {
+			"type": "string",
+			"enum": [
+				"auto",
+				"hell",
+				"dunkel"
+			],
+			"default": "auto"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "eib-blocks-editor",
+	"editorStyle": "eib-app"
+}

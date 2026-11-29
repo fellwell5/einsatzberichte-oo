@@ -12,8 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Laufende Einsätze in ganz Oberösterreich, optional mit Link zu feuerwehr.autos.
  */
-class eib_widget_lfd extends WP_Widget {
- // phpcs:ignore PEAR.NamingConventions.ValidClassName
+class eib_widget_lfd extends WP_Widget { // phpcs:ignore PEAR.NamingConventions.ValidClassName,Generic.Classes.OpeningBraceSameLine
 
 	/** Optionen mit Vorgaben. */
 	const DEFAULTS = array(
@@ -23,11 +22,12 @@ class eib_widget_lfd extends WP_Widget {
 		'zeigeAnzahlFeuerwehren' => 'on',
 		'linkEinsatzinfo'        => 'on',
 		'zeigeMitFarben'         => 'on',
+		'nurBezirk'              => '',
 	);
 
 	/** Widget anlegen. */
 	public function __construct() {
-		parent::__construct( 'eib_widget_lfd', 'Einsatzberichte Laufende Einsätze in OÖ', array( 'description' => 'Laufende Einsätze in Oberösterreich von feuerwehr.autos.' ) );
+		parent::__construct( 'eib_widget_lfd', __( 'Einsatzberichte Laufende Einsätze in OÖ', 'einsatzberichte-oo' ), array( 'description' => __( 'Laufende Einsätze in Oberösterreich von feuerwehr.autos.', 'einsatzberichte-oo' ) ) );
 	}
 
 	/**
@@ -44,34 +44,18 @@ class eib_widget_lfd extends WP_Widget {
 			echo $args['before_title'] . esc_html( $title ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vom Theme
 		}
 
-		$data      = EIB_Api::get( 'laufend', array(), 120 );
-		$incidents = array_slice( $data['daten'] ?? array(), 0, max( 1, (int) $instance['anzahl'] ) );
-		if ( null === $data ) {
-			echo '<p>Die Einsätze konnten gerade nicht geladen werden.</p>';
-		} elseif ( array() === $incidents ) {
-			echo '<p>Keine laufenden Einsätze in Oberösterreich.</p>';
-		} else {
-			echo '<ul class="eib-list">';
-			foreach ( $incidents as $incident ) {
-				$style = $instance['zeigeMitFarben'] ? ' style="border-left: 3px solid ' . esc_attr( EIB_Incidents::color( $incident['kategorie'] ?? null ) ) . '; padding-left: 4px;"' : '';
-				$text  = '<strong>' . esc_html( EIB_Incidents::title( $incident ) ) . '</strong>';
-				if ( ! empty( $incident['ort'] ) ) {
-					$text .= '<br>' . esc_html( $incident['ort'] );
-				}
-				if ( $instance['zeigeDatum'] ) {
-					$text .= '<br>' . esc_html( EIB_Incidents::date( $incident['beginn'] ?? null ) );
-				}
-				if ( $instance['zeigeAnzahlFeuerwehren'] ) {
-					$count = count( $incident['feuerwehren'] ?? array() );
-					$text .= '<br>' . esc_html( 1 === $count ? 'eine Feuerwehr' : $count . ' Feuerwehren' );
-				}
-				if ( $instance['linkEinsatzinfo'] && ! empty( $incident['url'] ) ) {
-					$text = '<a href="' . esc_url( $incident['url'] ) . '" target="_blank" rel="noopener">' . $text . '</a>';
-				}
-				echo '<li' . $style . '>' . $text . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- oben escaped
-			}
-			echo '</ul>';
-		}
+		$html = EIB_Render::running(
+			array(
+				'titel'            => '',
+				'anzahl'           => $instance['anzahl'],
+				'zeigeDatum'       => (bool) $instance['zeigeDatum'],
+				'zeigeFeuerwehren' => (bool) $instance['zeigeAnzahlFeuerwehren'],
+				'verlinken'        => (bool) $instance['linkEinsatzinfo'],
+				'zeigeFarben'      => (bool) $instance['zeigeMitFarben'],
+				'nurBezirk'        => (bool) $instance['nurBezirk'],
+			)
+		);
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- in EIB_Render bzw. EIB_Map escaped
 		echo $args['after_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vom Theme
 	}
 
@@ -82,12 +66,13 @@ class eib_widget_lfd extends WP_Widget {
 	 */
 	public function form( $instance ) {
 		$instance = wp_parse_args( $instance, self::DEFAULTS );
-		eib_widget_text_field( $this, 'title', 'Titel:', $instance['title'] );
-		eib_widget_number_field( $this, 'anzahl', 'Anzahl der Einsätze:', $instance['anzahl'] );
-		eib_widget_checkbox( $this, 'zeigeDatum', 'Datum und Uhrzeit zeigen', $instance['zeigeDatum'] );
-		eib_widget_checkbox( $this, 'zeigeAnzahlFeuerwehren', 'Anzahl der Feuerwehren zeigen', $instance['zeigeAnzahlFeuerwehren'] );
-		eib_widget_checkbox( $this, 'linkEinsatzinfo', 'Einsatz auf feuerwehr.autos verlinken', $instance['linkEinsatzinfo'] );
-		eib_widget_checkbox( $this, 'zeigeMitFarben', 'Einsatzart als Farbe zeigen', $instance['zeigeMitFarben'] );
+		eib_widget_text_field( $this, 'title', __( 'Titel:', 'einsatzberichte-oo' ), $instance['title'] );
+		eib_widget_number_field( $this, 'anzahl', __( 'Anzahl der Einsätze:', 'einsatzberichte-oo' ), $instance['anzahl'] );
+		eib_widget_checkbox( $this, 'zeigeDatum', __( 'Datum und Uhrzeit zeigen', 'einsatzberichte-oo' ), $instance['zeigeDatum'] );
+		eib_widget_checkbox( $this, 'zeigeAnzahlFeuerwehren', __( 'Anzahl der Feuerwehren zeigen', 'einsatzberichte-oo' ), $instance['zeigeAnzahlFeuerwehren'] );
+		eib_widget_checkbox( $this, 'linkEinsatzinfo', __( 'Einsatz auf feuerwehr.autos verlinken', 'einsatzberichte-oo' ), $instance['linkEinsatzinfo'] );
+		eib_widget_checkbox( $this, 'zeigeMitFarben', __( 'Einsatzart als Farbe zeigen', 'einsatzberichte-oo' ), $instance['zeigeMitFarben'] );
+		eib_widget_checkbox( $this, 'nurBezirk', __( 'Nur Einsätze im Bezirk der eigenen Feuerwehr', 'einsatzberichte-oo' ), $instance['nurBezirk'] );
 	}
 
 	/**
@@ -102,7 +87,7 @@ class eib_widget_lfd extends WP_Widget {
 			'title'  => sanitize_text_field( $new_instance['title'] ?? '' ),
 			'anzahl' => max( 1, min( 50, absint( $new_instance['anzahl'] ?? 5 ) ) ),
 		);
-		foreach ( array( 'zeigeDatum', 'zeigeAnzahlFeuerwehren', 'linkEinsatzinfo', 'zeigeMitFarben' ) as $field ) {
+		foreach ( array( 'zeigeDatum', 'zeigeAnzahlFeuerwehren', 'linkEinsatzinfo', 'zeigeMitFarben', 'nurBezirk' ) as $field ) {
 			$instance[ $field ] = empty( $new_instance[ $field ] ) ? '' : 'on';
 		}
 		return $instance;

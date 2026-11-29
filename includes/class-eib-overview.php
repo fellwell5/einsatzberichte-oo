@@ -1,6 +1,6 @@
 <?php
 /**
- * Jahresübersicht per Shortcode [eib_jahresuebersicht].
+ * Jahresübersicht (Block und Shortcode [eib_jahresuebersicht]).
  *
  * @package Einsatzberichte_OOE
  */
@@ -10,8 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Tabelle aller Einsätze eines Jahres mit Link zum Bericht, optional Diagramm nach Einsatzart. Das Jahr lädt das
- * Skript über die REST-Route eib/v1/jahresuebersicht nach.
+ * Tabelle aller Einsätze eines Jahres mit Link zum Bericht, optional Ringdiagramm nach Einsatzart. Das erste Jahr
+ * kommt mit der Seite, weitere lädt das Skript über die REST-Route eib/v1/jahresuebersicht nach.
  */
 class EIB_Overview {
 
@@ -19,17 +19,7 @@ class EIB_Overview {
 
 	/** Hooks registrieren. */
 	public static function init() {
-		add_shortcode( 'eib_jahresuebersicht', array( __CLASS__, 'shortcode' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		add_action( 'init', array( __CLASS__, 'assets' ) );
-	}
-
-	/** Skripte registrieren (geladen nur mit dem Shortcode). */
-	public static function assets() {
-		wp_register_style( 'eib-app', plugins_url( 'css/app.css', EIB_PLUGIN_FILE ), array(), EIB_PLUGIN_VERSION . '.' . filemtime( EIB_PLUGIN_DIR . 'css/app.css' ) );
-		wp_register_script( 'eib-chartjs', plugins_url( 'js/Chart.min.js', EIB_PLUGIN_FILE ), array(), '2.7.2', true );
-		wp_register_script( 'eib-chartjs-labels', plugins_url( 'js/Chart-plugin-labels.min.js', EIB_PLUGIN_FILE ), array( 'eib-chartjs' ), '1.0.1', true );
-		wp_register_script( 'eib-jahresuebersicht', plugins_url( 'js/jahresuebersicht.js', EIB_PLUGIN_FILE ), array( 'eib-chartjs-labels' ), EIB_PLUGIN_VERSION . '.' . filemtime( EIB_PLUGIN_DIR . 'js/jahresuebersicht.js' ), true );
 	}
 
 	/** REST-Route für ein Jahr. */
@@ -41,57 +31,72 @@ class EIB_Overview {
 				'methods'             => 'GET',
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'jahr' => array(
+					'jahr'     => array(
 						'required'          => true,
 						'validate_callback' => static function ( $value ) {
 							return is_numeric( $value ) && (int) $value >= self::FIRST_YEAR && (int) $value <= (int) wp_date( 'Y' );
 						},
 					),
+					'diagramm' => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
 				),
 				'callback'            => static function ( WP_REST_Request $request ) {
-					return rest_ensure_response( self::year( (int) $request['jahr'] ) );
+					return rest_ensure_response( self::year( (int) $request['jahr'], (bool) $request['diagramm'] ) );
 				},
 			)
 		);
 	}
 
 	/**
-	 * Shortcode: Jahresauswahl und Container.
+	 * Jahresauswahl, Diagramm und Tabelle.
 	 *
+	 * @param array  $options Siehe block.json von „jahresuebersicht“ (diagramm, titel, farbschema).
+	 * @param string $wrapper Attribute des äußeren Elements.
 	 * @return string
 	 */
-	public static function shortcode() {
+	public static function render( array $options, $wrapper = '' ) {
 		if ( '' === EIB_Incidents::unit() ) {
-			return EIB_Incidents::missing_unit_notice();
+			return EIB_Render::wrap( 'overview', EIB_Incidents::missing_unit_notice(), $options, $wrapper );
 		}
-		wp_enqueue_style( 'eib-app' );
+		static $instance = 0;
+		++$instance;
+		$chart = ! empty( $options['diagramm'] );
+		$year  = (int) wp_date( 'Y' );
+		$data  = self::year( $year, $chart );
+
 		wp_enqueue_script( 'eib-jahresuebersicht' );
 		wp_localize_script(
 			'eib-jahresuebersicht',
 			'eibOverview',
 			array(
-				'url'    => esc_url_raw( rest_url( 'eib/v1/jahresuebersicht' ) ),
-				'chart'  => 1 === (int) get_option( 'eib_jahres_stats', 0 ),
-				'colors' => array_map( static fn( $c ) => $c[0], EIB_Incidents::CATEGORIES ),
-				'labels' => array_map( static fn( $c ) => ucfirst( $c[2] ), EIB_Incidents::CATEGORIES ),
+				'url'   => esc_url_raw( rest_url( 'eib/v1/jahresuebersicht' ) ),
+				'error' => __( 'Die Einsätze konnten nicht geladen werden.', 'einsatzberichte-oo' ),
 			)
 		);
-		$options = '';
-		for ( $year = (int) wp_date( 'Y' ); $year >= self::FIRST_YEAR; $year-- ) {
-			$options .= '<option value="' . esc_attr( $year ) . '">' . esc_html( $year ) . '</option>';
+
+		$id           = 'eib-overview-' . $instance;
+		$options_html = '';
+		for ( $option = $year; $option >= self::FIRST_YEAR; $option-- ) {
+			$options_html .= '<option value="' . esc_attr( (string) $option ) . '">' . esc_html( (string) $option ) . '</option>';
 		}
-		return '<div class="eib-overview"><p><label for="eib_jahresuebersicht_select">Jahr: </label><select id="eib_jahresuebersicht_select">' . $options . '</select></p>'
-			. '<div class="eib-chart" hidden><canvas id="eib_chart"></canvas><div class="eib-chart-total"><strong></strong><span>Einsätze</span></div></div><p class="eib-legend"></p>'
-			. '<div id="eib_jahresuebersicht_container" aria-live="polite"></div></div>';
+		$select = '<label class="eib-select" for="' . esc_attr( $id ) . '"><span>' . esc_html__( 'Jahr', 'einsatzberichte-oo' ) . '</span>'
+			. '<select id="' . esc_attr( $id ) . '" class="eib-overview__year">' . $options_html . '</select></label>';
+
+		$inner = '<div class="eib-overview__body" data-chart="' . ( $chart ? '1' : '0' ) . '"><div class="eib-overview__toolbar">' . $select . '</div>'
+			. '<div class="eib-overview__content" aria-live="polite">' . $data['html'] . '</div></div>';
+		return EIB_Render::wrap( 'overview', $inner, $options, $wrapper );
 	}
 
 	/**
-	 * Tabelle und Zahlen eines Jahres.
+	 * Diagramm, Tabelle und Zahlen eines Jahres.
 	 *
-	 * @param int $year Jahr.
+	 * @param int  $year  Jahr.
+	 * @param bool $chart Mit Diagramm.
 	 * @return array{html: string, kategorien: array<string, int>, gesamt: int}
 	 */
-	public static function year( $year ) {
+	public static function year( $year, $chart = true ) {
 		$unit      = EIB_Incidents::unit();
 		$ttl       = (int) wp_date( 'Y' ) === $year ? 300 : DAY_IN_SECONDS;
 		$incidents = '' === $unit ? array() : EIB_Api::all_incidents(
@@ -102,34 +107,58 @@ class EIB_Overview {
 			$ttl
 		);
 		$linked    = EIB_Incidents::linked_posts();
+		$labels    = EIB_Incidents::labels();
 		$counts    = array_fill_keys( array_keys( EIB_Incidents::CATEGORIES ), 0 );
 
 		$rows = '';
 		foreach ( $incidents as $incident ) {
-			$category = $incident['kategorie'] ?? 'SONSTIGE';
-			if ( isset( $counts[ $category ] ) ) {
-				++$counts[ $category ];
-			}
-			$number = (string) $incident['nummer'];
+			$category = EIB_Incidents::category( $incident['kategorie'] ?? null );
+			++$counts[ $category ];
+			$number = (string) ( $incident['nummer'] ?? '' );
+			$level  = (int) ( $incident['alarmstufe'] ?? 0 );
 			$report = isset( $linked[ $number ] )
-				? '<a href="' . esc_url( get_permalink( $linked[ $number ] ) ) . '">' . esc_html__( 'Bericht lesen', 'einsatzberichte-oo' ) . '</a>'
+				? '<a class="eib-chip eib-chip--report" href="' . esc_url( get_permalink( $linked[ $number ] ) ) . '">' . EIB_Render::icon( 'report' ) . esc_html__( 'Bericht lesen', 'einsatzberichte-oo' ) . '</a>'
 				: '';
-			$rows  .= '<tr><td><span class="eib-level" style="background:' . esc_attr( EIB_Incidents::color( $category ) ) . '" title="'
-				. esc_attr( 'Alarmstufe ' . ( $incident['alarmstufe'] ?? '' ) . ' / ' . ( $incident['kategorie_text'] ?? '' ) ) . '">'
-				. esc_html( (string) ( $incident['alarmstufe'] ?? '' ) ) . '</span></td>'
-				. '<td>' . esc_html( EIB_Incidents::date( $incident['beginn'] ?? null ) ) . '</td>'
-				. '<td>' . esc_html( EIB_Incidents::title( $incident ) ) . '</td>'
-				. '<td>' . esc_html( (string) ( $incident['ort'] ?? '' ) ) . '</td>'
-				. '<td>' . $report . '</td></tr>';
-		}
-		if ( '' === $rows ) {
-			$rows = '<tr><td colspan="5">' . esc_html__( 'Keine Einsätze gefunden.', 'einsatzberichte-oo' ) . '</td></tr>';
+			/* translators: 1: Einsatzart, 2: Alarmstufe. */
+			$badge = sprintf( __( '%1$s, Alarmstufe %2$d', 'einsatzberichte-oo' ), $labels[ $category ][0], $level );
+			$rows .= '<tr class="eib-cat-' . esc_attr( strtolower( $category ) ) . '">'
+				. '<td class="eib-table__badge"><span class="eib-badge" title="' . esc_attr( $badge ) . '"><span class="screen-reader-text">' . esc_html( $badge ) . '</span>'
+				. ( $level > 0 ? '<span aria-hidden="true">' . esc_html( (string) $level ) . '</span>' : '' ) . '</span></td>'
+				. '<td class="eib-table__date"><time datetime="' . esc_attr( (string) ( $incident['beginn'] ?? '' ) ) . '">' . esc_html( EIB_Incidents::date( $incident['beginn'] ?? null ) ) . '</time></td>'
+				. '<td class="eib-table__title"><strong>' . esc_html( EIB_Incidents::title( $incident ) ) . '</strong></td>'
+				. '<td class="eib-table__place">' . esc_html( (string) ( $incident['ort'] ?? '' ) ) . '</td>'
+				. '<td class="eib-table__report">' . $report . '</td></tr>';
 		}
 
+		$total = count( $incidents );
+		if ( 0 === $total ) {
+			return array(
+				'html'       => EIB_Render::notice( __( 'Keine Einsätze gefunden.', 'einsatzberichte-oo' ) ),
+				'kategorien' => $counts,
+				'gesamt'     => 0,
+			);
+		}
+
+		$html = '';
+		if ( $chart ) {
+			$legend = '';
+			$short  = EIB_Incidents::short_labels();
+			foreach ( $counts as $key => $count ) {
+				if ( $count > 0 ) {
+					$legend .= '<li class="eib-cat-' . esc_attr( strtolower( $key ) ) . '"><span class="eib-dot" aria-hidden="true"></span><span>' . esc_html( $short[ $key ] ) . '</span><strong>' . esc_html( number_format_i18n( $count ) ) . '</strong></li>';
+				}
+			}
+			$html .= '<div class="eib-donut"><div class="eib-donut__chart">' . EIB_Render::donut( $counts, $total ) . '<div class="eib-donut__total"><strong>' . esc_html( number_format_i18n( $total ) ) . '</strong><span>'
+				. esc_html( _n( 'Einsatz', 'Einsätze', $total, 'einsatzberichte-oo' ) ) . '</span></div></div><ul class="eib-legend">' . $legend . '</ul></div>';
+		}
+		$html .= '<div class="eib-table-wrap"><table class="eib-table"><thead><tr><th class="eib-table__badge"><span class="screen-reader-text">' . esc_html__( 'Einsatzart', 'einsatzberichte-oo' ) . '</span></th>'
+			. '<th>' . esc_html__( 'Datum', 'einsatzberichte-oo' ) . '</th><th>' . esc_html__( 'Einsatz', 'einsatzberichte-oo' ) . '</th><th>' . esc_html__( 'Ort', 'einsatzberichte-oo' ) . '</th>'
+			. '<th><span class="screen-reader-text">' . esc_html__( 'Bericht', 'einsatzberichte-oo' ) . '</span></th></tr></thead><tbody>' . $rows . '</tbody></table></div>';
+
 		return array(
-			'html'       => '<table class="eib-table responsive"><thead><tr><th></th><th>Datum</th><th>Einsatz</th><th>Ort</th><th></th></tr></thead><tbody>' . $rows . '</tbody></table>',
+			'html'       => $html,
 			'kategorien' => $counts,
-			'gesamt'     => count( $incidents ),
+			'gesamt'     => $total,
 		);
 	}
 }

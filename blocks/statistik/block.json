@@ -1,0 +1,50 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "einsatzberichte-oo/statistik",
+	"version": "1.1.0",
+	"title": "Einsatzstatistik",
+	"category": "widgets",
+	"icon": "chart-bar",
+	"description": "Einsätze der gewählten Feuerwehr in einem Jahr nach Einsatzart und Monat.",
+	"keywords": [
+		"feuerwehr",
+		"statistik",
+		"einsätze"
+	],
+	"textdomain": "einsatzberichte-oo",
+	"attributes": {
+		"titel": {
+			"type": "string"
+		},
+		"jahr": {
+			"type": "integer",
+			"default": 0
+		},
+		"zeigeMonate": {
+			"type": "boolean",
+			"default": true
+		},
+		"farbschema": {
+			"type": "string",
+			"enum": [
+				"auto",
+				"hell",
+				"dunkel"
+			],
+			"default": "auto"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "eib-blocks-editor",
+	"editorStyle": "eib-app"
+}
