@@ -22,7 +22,7 @@ class EIB_Metabox {
 
 	/** Box beim Beitrag. */
 	public static function add() {
-		add_meta_box( 'eib_enum_div', 'Einsatz verknüpfen', array( __CLASS__, 'render' ), 'post', 'normal', 'default' );
+		add_meta_box( 'eib_enum_div', __( 'Einsatz verknüpfen', 'einsatzberichte-oo' ), array( __CLASS__, 'render' ), 'post', 'normal', 'default' );
 	}
 
 	/**
@@ -65,7 +65,7 @@ class EIB_Metabox {
 		}
 		wp_nonce_field( 'eib_save_enum', 'eib_enum_nonce' );
 		?>
-		<p><label for="eib_enum">Einsatz, über den dieser Beitrag berichtet:</label></p>
+		<p><label for="eib_enum"><?php esc_html_e( 'Einsatz, über den dieser Beitrag berichtet:', 'einsatzberichte-oo' ); ?></label></p>
 		<select id="eib_enum" name="eib_enum" style="width: 100%;">
 			<option value=""></option>
 			<?php
@@ -81,9 +81,9 @@ class EIB_Metabox {
 				</option>
 			<?php endforeach; ?>
 		</select>
-		<p class="description">Einsätze der gewählten Feuerwehr aus diesem und dem letzten Jahr. Ändern unter „EIB-Konfig“.</p>
+		<p class="description"><?php esc_html_e( 'Einsätze der gewählten Feuerwehr aus diesem und dem letzten Jahr. Ändern unter „EIB-Konfig“.', 'einsatzberichte-oo' ); ?></p>
 		<?php if ( 1 === (int) get_option( 'eib_ekm_link', 1 ) ) : ?>
-			<p><a class="button" id="eib_ekm" target="_blank" rel="noopener" href="#" aria-disabled="true">EKM für diesen Einsatz erstellen <span class="dashicons dashicons-external" style="vertical-align: middle;"></span></a></p>
+			<p><a class="button" id="eib_ekm" target="_blank" rel="noopener" href="#" aria-disabled="true"><?php esc_html_e( 'EKM für diesen Einsatz erstellen', 'einsatzberichte-oo' ); ?> <span class="dashicons dashicons-external" style="vertical-align: middle;"></span></a></p>
 		<?php endif; ?>
 		<script>
 			jQuery( function ( $ ) {
@@ -97,7 +97,7 @@ class EIB_Metabox {
 					var value = $( '#eib_enum' ).val();
 					$( '#eib_ekm' ).attr( 'href', value ? ekm + '&enum=' + encodeURIComponent( value ) : '#' ).attr( 'aria-disabled', value ? 'false' : 'true' ).toggleClass( 'disabled', ! value );
 				}
-				$( '#eib_enum' ).select2( { placeholder: 'Einsatz auswählen', allowClear: true, templateResult: item } ).on( 'change', link );
+				$( '#eib_enum' ).select2( { placeholder: <?php echo wp_json_encode( __( 'Einsatz auswählen', 'einsatzberichte-oo' ) ); ?>, allowClear: true, templateResult: item } ).on( 'change', link );
 				link();
 			} );
 		</script>

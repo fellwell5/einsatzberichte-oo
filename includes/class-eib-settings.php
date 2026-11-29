@@ -27,7 +27,7 @@ class EIB_Settings {
 
 	/** Menüeintrag. */
 	public static function menu() {
-		add_menu_page( 'Einsatzberichte Einstellungen', 'EIB-Konfig', 'manage_options', self::PAGE, array( __CLASS__, 'render' ), 'dashicons-sos' );
+		add_menu_page( __( 'Einsatzberichte Einstellungen', 'einsatzberichte-oo' ), __( 'EIB-Konfig', 'einsatzberichte-oo' ), 'manage_options', self::PAGE, array( __CLASS__, 'render' ), 'dashicons-sos' );
 	}
 
 	/** Einstellungen mit Prüfung der Werte. */
@@ -90,15 +90,15 @@ class EIB_Settings {
 		$selected = EIB_Incidents::unit();
 		?>
 		<div class="wrap">
-			<h1>Einsatzberichte Einstellungen</h1>
+			<h1><?php esc_html_e( 'Einsatzberichte Einstellungen', 'einsatzberichte-oo' ); ?></h1>
 			<?php if ( null === $units ) : ?>
-				<div class="notice notice-error"><p>Die Liste der Feuerwehren konnte nicht geladen werden. Bitte später erneut versuchen.</p></div>
+				<div class="notice notice-error"><p><?php esc_html_e( 'Die Liste der Feuerwehren konnte nicht geladen werden. Bitte später erneut versuchen.', 'einsatzberichte-oo' ); ?></p></div>
 			<?php endif; ?>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'eib-settings-group' ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="eib_feuerwehr">Feuerwehr</label></th>
+						<th scope="row"><label for="eib_feuerwehr"><?php esc_html_e( 'Feuerwehr', 'einsatzberichte-oo' ); ?></label></th>
 						<td>
 							<select id="eib_feuerwehr" name="eib_feuerwehr" style="width: 100%; max-width: 30rem;">
 								<option value=""></option>
@@ -111,25 +111,42 @@ class EIB_Settings {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row">Jahresübersicht</th>
-						<td><label><input type="checkbox" name="eib_jahres_stats" value="1" <?php checked( 1, (int) get_option( 'eib_jahres_stats', 0 ) ); ?>> Diagramm mit Einsatzarten anzeigen</label></td>
+						<th scope="row"><?php esc_html_e( 'Jahresübersicht', 'einsatzberichte-oo' ); ?></th>
+						<td><label><input type="checkbox" name="eib_jahres_stats" value="1" <?php checked( 1, (int) get_option( 'eib_jahres_stats', 0 ) ); ?>> <?php esc_html_e( 'Diagramm mit Einsatzarten im Shortcode [eib_jahresuebersicht] anzeigen (im Block einzeln einstellbar)', 'einsatzberichte-oo' ); ?></label></td>
 					</tr>
 					<tr>
-						<th scope="row">EKM</th>
-						<td><label><input type="checkbox" name="eib_ekm_link" value="1" <?php checked( 1, (int) get_option( 'eib_ekm_link', 1 ) ); ?>> Link „EKM für diesen Einsatz erstellen“ beim Beitrag anzeigen</label></td>
+						<th scope="row"><?php esc_html_e( 'EKM', 'einsatzberichte-oo' ); ?></th>
+						<td><label><input type="checkbox" name="eib_ekm_link" value="1" <?php checked( 1, (int) get_option( 'eib_ekm_link', 1 ) ); ?>> <?php esc_html_e( 'Link „EKM für diesen Einsatz erstellen“ beim Beitrag anzeigen', 'einsatzberichte-oo' ); ?></label></td>
 					</tr>
 				</table>
 				<p class="description">
-					Die Einsatzdaten kommen von der API von <a href="<?php echo esc_url( EIB_SITE_BASE ); ?>" target="_blank" rel="noopener">feuerwehr.autos</a>
-					(öffentlicher Einsatzfeed des OÖ Landesfeuerwehrverbandes, kein Angebot des Landesfeuerwehrverbandes).
-					Beim Speichern werden Name und Adresse dieser Website, die gewählte Feuerwehr und die Plugin-Version übertragen, um einen API-Schlüssel zu erhalten.
-					<?php echo get_option( 'eib_api_key' ) ? 'Ein Schlüssel ist hinterlegt.' : 'Noch kein Schlüssel hinterlegt (es gilt ein kleineres Abfragelimit).'; ?>
+					<?php
+					printf(
+						/* translators: %s: Link zu feuerwehr.autos. */
+						esc_html__( 'Die Einsatzdaten kommen von der API von %s (öffentlicher Einsatzfeed des OÖ Landesfeuerwehrverbandes, kein Angebot des Landesfeuerwehrverbandes).', 'einsatzberichte-oo' ),
+						'<a href="' . esc_url( EIB_Incidents::site_url() ) . '" target="_blank" rel="noopener">feuerwehr.autos</a>'
+					);
+					echo ' ';
+					esc_html_e( 'Beim Speichern werden Name und Adresse dieser Website, die gewählte Feuerwehr und die Plugin-Version übertragen, um einen API-Schlüssel zu erhalten.', 'einsatzberichte-oo' );
+					echo ' ';
+					echo get_option( 'eib_api_key' ) ? esc_html__( 'Ein Schlüssel ist hinterlegt.', 'einsatzberichte-oo' ) : esc_html__( 'Noch kein Schlüssel hinterlegt (es gilt ein kleineres Abfragelimit).', 'einsatzberichte-oo' );
+					?>
 				</p>
 				<?php submit_button(); ?>
 			</form>
+			<h2><?php esc_html_e( 'Einbinden', 'einsatzberichte-oo' ); ?></h2>
+			<p><?php esc_html_e( 'Im Block-Editor gibt es in der Kategorie „Widgets“ die Blöcke Letzte Einsätze, Laufende Einsätze, Einsatzstatistik, Jahresübersicht und Einsatzkarte. Für Page-Builder und klassische Editoren gibt es dieselben Inhalte als Shortcodes:', 'einsatzberichte-oo' ); ?></p>
+			<ul class="ul-disc">
+				<li><code>[eib_letzte_einsaetze anzahl="5"]</code></li>
+				<li><code>[eib_laufende_einsaetze nurBezirk="ja"]</code></li>
+				<li><code>[eib_statistik jahr="2025"]</code></li>
+				<li><code>[eib_jahresuebersicht diagramm="ja"]</code></li>
+				<li><code>[eib_karte bereich="eigener" format="quadrat" unwetter="ja"]</code></li>
+			</ul>
+			<p><?php esc_html_e( 'Die klassischen Widgets (Design → Widgets) gibt es weiterhin.', 'einsatzberichte-oo' ); ?></p>
 		</div>
 		<script>
-			jQuery( function () { jQuery( '#eib_feuerwehr' ).select2( { placeholder: 'Feuerwehr auswählen', allowClear: true } ); } );
+			jQuery( function () { jQuery( '#eib_feuerwehr' ).select2( { placeholder: <?php echo wp_json_encode( __( 'Feuerwehr auswählen', 'einsatzberichte-oo' ) ); ?>, allowClear: true } ); } );
 		</script>
 		<?php
 	}

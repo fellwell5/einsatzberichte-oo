@@ -12,12 +12,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Einsätze im laufenden Jahr nach Einsatzart.
  */
-class eib_widget_stats extends WP_Widget {
- // phpcs:ignore PEAR.NamingConventions.ValidClassName
+class eib_widget_stats extends WP_Widget { // phpcs:ignore PEAR.NamingConventions.ValidClassName,Generic.Classes.OpeningBraceSameLine
+
+	/** Optionen mit Vorgaben. */
+	const DEFAULTS = array(
+		'title'       => 'Einsatzstatistik {year}',
+		'zeigeMonate' => '',
+	);
 
 	/** Widget anlegen. */
 	public function __construct() {
-		parent::__construct( 'eib_widget_stats', 'Einsatzberichte Statistiken', array( 'description' => 'Einsätze der gewählten Feuerwehr im laufenden Jahr nach Einsatzart.' ) );
+		parent::__construct( 'eib_widget_stats', __( 'Einsatzberichte Statistiken', 'einsatzberichte-oo' ), array( 'description' => __( 'Einsätze der gewählten Feuerwehr im laufenden Jahr nach Einsatzart.', 'einsatzberichte-oo' ) ) );
 	}
 
 	/**
@@ -27,7 +32,7 @@ class eib_widget_stats extends WP_Widget {
 	 * @param array $instance Einstellungen.
 	 */
 	public function widget( $args, $instance ) {
-		$instance = wp_parse_args( $instance, array( 'title' => 'Einsatzstatistik {year}' ) );
+		$instance = wp_parse_args( $instance, self::DEFAULTS );
 		$year     = (int) wp_date( 'Y' );
 		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vom Theme
 		$title = apply_filters( 'widget_title', str_replace( '{year}', (string) $year, $instance['title'] ) );
@@ -35,27 +40,14 @@ class eib_widget_stats extends WP_Widget {
 			echo $args['before_title'] . esc_html( $title ) . $args['after_title']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vom Theme
 		}
 
-		$unit = EIB_Incidents::unit();
-		$data = '' === $unit ? null : EIB_Api::get( 'feuerwehren/' . $unit . '/statistik', array( 'jahr' => $year ), 600 );
-		if ( '' === $unit ) {
-			echo EIB_Incidents::missing_unit_notice(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bereits escaped
-		} elseif ( null === $data ) {
-			echo '<p>Die Statistik konnte gerade nicht geladen werden.</p>';
-		} elseif ( 0 === (int) $data['daten']['gesamt'] ) {
-			echo '<p>Dieses Jahr gab es noch keine Einsätze.</p>';
-		} else {
-			$total = (int) $data['daten']['gesamt'];
-			echo '<p><strong>' . esc_html( 1 === $total ? 'Ein Einsatz' : $total . ' Einsätze' ) . '</strong>, davon:</p><ul class="eib-list">';
-			foreach ( EIB_Incidents::CATEGORIES as $key => $category ) {
-				$count = (int) ( $data['daten']['kategorien'][ $key ] ?? 0 );
-				if ( 0 === $count ) {
-					continue;
-				}
-				echo '<li style="border-left: 3px solid ' . esc_attr( $category[0] ) . '; padding-left: 4px;"><strong>' . esc_html( (string) $count ) . '</strong> '
-					. esc_html( 1 === $count ? $category[1] : $category[2] ) . '</li>';
-			}
-			echo '</ul>';
-		}
+		$html = EIB_Render::stats(
+			array(
+				'titel'       => '',
+				'jahr'        => $year,
+				'zeigeMonate' => (bool) $instance['zeigeMonate'],
+			)
+		);
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- in EIB_Render bzw. EIB_Map escaped
 		echo $args['after_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- vom Theme
 	}
 
@@ -65,8 +57,9 @@ class eib_widget_stats extends WP_Widget {
 	 * @param array $instance Einstellungen.
 	 */
 	public function form( $instance ) {
-		$instance = wp_parse_args( $instance, array( 'title' => 'Einsatzstatistik {year}' ) );
-		eib_widget_text_field( $this, 'title', 'Titel ({year} wird durch das aktuelle Jahr ersetzt):', $instance['title'] );
+		$instance = wp_parse_args( $instance, self::DEFAULTS );
+		eib_widget_text_field( $this, 'title', __( 'Titel ({year} wird durch das aktuelle Jahr ersetzt):', 'einsatzberichte-oo' ), $instance['title'] );
+		eib_widget_checkbox( $this, 'zeigeMonate', __( 'Einsätze je Monat zeigen', 'einsatzberichte-oo' ), $instance['zeigeMonate'] );
 	}
 
 	/**
@@ -77,6 +70,9 @@ class eib_widget_stats extends WP_Widget {
 	 * @return array
 	 */
 	public function update( $new_instance, $old_instance ) {
-		return array( 'title' => sanitize_text_field( $new_instance['title'] ?? '' ) );
+		return array(
+			'title'       => sanitize_text_field( $new_instance['title'] ?? '' ),
+			'zeigeMonate' => empty( $new_instance['zeigeMonate'] ) ? '' : 'on',
+		);
 	}
 }

@@ -1,58 +1,57 @@
-/* global eibOverview, Chart */
+/* global eibOverview */
+/**
+ * Jahresübersicht: lädt nach einem Wechsel des Jahres Diagramm und Tabelle über die REST-API von WordPress nach.
+ * Das HTML kommt fertig escaped vom Server (EIB_Overview::year).
+ */
 ( function () {
-	var select = document.getElementById( 'eib_jahresuebersicht_select' );
-	var container = document.getElementById( 'eib_jahresuebersicht_container' );
-	if ( ! select || ! container ) {
-		return;
-	}
-	var chartBox = document.querySelector( '.eib-overview .eib-chart' );
-	var chart = null;
-
-	function draw( data ) {
-		if ( ! eibOverview.chart || ! chartBox || typeof Chart === 'undefined' ) {
+	function setup( body ) {
+		var select = body.querySelector( '.eib-overview__year' );
+		var content = body.querySelector( '.eib-overview__content' );
+		if ( ! select || ! content || typeof eibOverview === 'undefined' ) {
 			return;
 		}
-		chartBox.hidden = data.gesamt === 0;
-		chartBox.querySelector( 'strong' ).textContent = data.gesamt;
-		var labels = Object.keys( data.kategorien ).filter( function ( key ) { return data.kategorien[ key ] > 0; } );
-		var config = {
-			labels: labels,
-			datasets: [ { data: labels.map( function ( key ) { return data.kategorien[ key ]; } ), backgroundColor: labels.map( function ( key ) { return eibOverview.colors[ key ]; } ) } ]
-		};
-		var legend = chartBox.parentNode.querySelector( '.eib-legend' );
-		legend.innerHTML = '';
-		labels.forEach( function ( key ) {
-			var item = document.createElement( 'span' );
-			var dot = document.createElement( 'i' );
-			dot.style.background = eibOverview.colors[ key ];
-			item.appendChild( dot );
-			item.appendChild( document.createTextNode( eibOverview.labels[ key ] + ': ' + data.kategorien[ key ] ) );
-			legend.appendChild( item );
-		} );
-		if ( chart ) {
-			chart.data = config;
-			chart.update();
-			return;
-		}
-		chart = new Chart( document.getElementById( 'eib_chart' ), {
-			type: 'doughnut',
-			data: config,
-			options: { responsive: true, cutoutPercentage: 60, legend: { display: false }, plugins: { labels: { render: 'value', fontColor: '#fff', fontStyle: 'bold' } } }
+		var request = 0;
+		select.addEventListener( 'change', function () {
+			var current = ++request;
+			var url = eibOverview.url + ( eibOverview.url.indexOf( '?' ) === -1 ? '?' : '&' ) +
+				'jahr=' + encodeURIComponent( select.value ) + '&diagramm=' + ( body.getAttribute( 'data-chart' ) === '1' ? '1' : '0' );
+			content.classList.add( 'eib-loading' );
+			content.setAttribute( 'aria-busy', 'true' );
+			fetch( url, { credentials: 'same-origin', headers: { Accept: 'application/json' } } )
+				.then( function ( response ) {
+					if ( ! response.ok ) {
+						throw new Error( response.status );
+					}
+					return response.json();
+				} )
+				.then( function ( data ) {
+					if ( current === request ) {
+						content.innerHTML = data.html;
+					}
+				} )
+				.catch( function () {
+					if ( current === request ) {
+						var p = document.createElement( 'p' );
+						p.className = 'eib-empty';
+						p.textContent = eibOverview.error;
+						content.innerHTML = '';
+						content.appendChild( p );
+					}
+				} )
+				.then( function () {
+					content.classList.remove( 'eib-loading' );
+					content.removeAttribute( 'aria-busy' );
+				} );
 		} );
 	}
 
-	function load() {
-		container.classList.add( 'eib-loading' );
-		fetch( eibOverview.url + ( eibOverview.url.indexOf( '?' ) === -1 ? '?' : '&' ) + 'jahr=' + encodeURIComponent( select.value ), { credentials: 'same-origin' } )
-			.then( function ( response ) { return response.json(); } )
-			.then( function ( data ) {
-				container.innerHTML = data.html; // vom Server escaped (EIB_Overview::year)
-				draw( data );
-			} )
-			.catch( function () { container.textContent = 'Die Einsätze konnten nicht geladen werden.'; } )
-			.then( function () { container.classList.remove( 'eib-loading' ); } );
+	function init() {
+		Array.prototype.forEach.call( document.querySelectorAll( '.eib-overview__body' ), setup );
 	}
 
-	select.addEventListener( 'change', load );
-	load();
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', init );
+	} else {
+		init();
+	}
 }() );

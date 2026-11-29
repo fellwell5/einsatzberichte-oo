@@ -62,3 +62,20 @@ function eib_widget_checkbox( $widget, $field, $label, $value ) {
 		checked( (bool) $value, true, false )
 	);
 }
+
+/**
+ * Auswahlliste im Widget-Formular.
+ *
+ * @param WP_Widget $widget  Widget.
+ * @param string    $field   Feld.
+ * @param string    $label   Beschriftung.
+ * @param string    $value   Wert.
+ * @param array     $options Wert => Beschriftung.
+ */
+function eib_widget_select( $widget, $field, $label, $value, array $options ) {
+	printf( '<p><label for="%1$s">%3$s</label><select class="widefat" id="%1$s" name="%2$s">', esc_attr( $widget->get_field_id( $field ) ), esc_attr( $widget->get_field_name( $field ) ), esc_html( $label ) );
+	foreach ( $options as $key => $text ) {
+		printf( '<option value="%1$s" %3$s>%2$s</option>', esc_attr( (string) $key ), esc_html( $text ), selected( (string) $value, (string) $key, false ) );
+	}
+	echo '</select></p>';
+}

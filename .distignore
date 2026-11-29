@@ -3,3 +3,4 @@
 .distignore
 .gitignore
 phpcs.xml.dist
+assets

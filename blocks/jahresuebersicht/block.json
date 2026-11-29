@@ -1,0 +1,47 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "einsatzberichte-oo/jahresuebersicht",
+	"version": "1.1.0",
+	"title": "Jahresübersicht",
+	"category": "widgets",
+	"icon": "calendar-alt",
+	"description": "Alle Einsätze der gewählten Feuerwehr in einem wählbaren Jahr, mit Diagramm und Links zu den Berichten.",
+	"keywords": [
+		"feuerwehr",
+		"jahr",
+		"einsätze",
+		"tabelle"
+	],
+	"textdomain": "einsatzberichte-oo",
+	"attributes": {
+		"titel": {
+			"type": "string"
+		},
+		"diagramm": {
+			"type": "boolean",
+			"default": true
+		},
+		"farbschema": {
+			"type": "string",
+			"enum": [
+				"auto",
+				"hell",
+				"dunkel"
+			],
+			"default": "auto"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "eib-blocks-editor",
+	"editorStyle": "eib-app"
+}
