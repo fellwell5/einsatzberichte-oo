@@ -4,7 +4,7 @@ Tags: fire department, incidents, blocks, austria, feuerwehr
 Requires at least: 6.1
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,7 @@ The user interface and the displayed content are in German.
 **Also included**
 
 * A box in the post editor to link a post to an incident of your fire department.
+* **Report links on feuerwehr.autos:** connect your website once ("Mit feuerwehr.autos verbinden", signed in as the administration of your verified fire department on the feuerwehr.autos portal). From then on, every published post with a linked incident appears at that incident on feuerwehr.autos (title, link, excerpt, featured image) and is removed again when the post is unpublished, trashed or unlinked. A sync button reports existing posts and cleans up.
 * The same content as shortcodes for page builders and the classic editor: `[eib_letzte_einsaetze]`, `[eib_laufende_einsaetze]`, `[eib_statistik]`, `[eib_jahresuebersicht]`, `[eib_karte]`. Shortcode attributes are the block attributes, e.g. `[eib_karte bereich="eigener" format="quadrat" unwetter="ja"]`.
 * The four classic widgets of earlier versions keep working.
 * A clean card design with the incident type colors of feuerwehr.autos, light and dark mode (follows the visitor's device or can be fixed per block). All styles are scoped so they do not interfere with your theme. No icon fonts, only small inline SVGs. Styles and scripts are only loaded on pages that use a block, widget or shortcode.
@@ -49,14 +50,19 @@ From the API of feuerwehr.autos (https://api.feuerwehr.autos), operated by mount
 
 No. Your web server loads all data and the map images and caches them; map images are stored in `wp-content/uploads/einsatzberichte-oo`. Visitors only connect to feuerwehr.autos when they click a link.
 
+= Who can connect a website to feuerwehr.autos? =
+
+Only the administration (owner or admin) of a fire department organisation on the feuerwehr.autos portal whose fire department is verified, and only after accepting the data processing agreement there. The connection uses OAuth 2.0 authorization code with PKCE; alternatively a key can be created on the portal ("Feuerwehr-Zugang" → "Verbundene Websites") and pasted into the plugin. Reports can only be added to incidents your own fire department was alerted to, and only with links to your own website. The connection can be revoked on the portal at any time; reports already sent stay there.
+
 = Can I use a different base address for the map? =
 
-Yes. Define `EIB_SITE_BASE` in `wp-config.php` or use the filter `eib_site_base`, e.g. for a preview environment of feuerwehr.autos. `EIB_API_BASE` changes the API address.
+Yes. Define `EIB_SITE_BASE` in `wp-config.php` or use the filter `eib_site_base`, e.g. for a preview environment of feuerwehr.autos. `EIB_API_BASE` changes the API address, `EIB_PORTAL_URL` (or the filter `eib_portal_url`) the portal used for connecting. The filter `eib_report_payload` changes what is reported for a post.
 
 == Privacy ==
 
 * For every request your web server sends the selected fire department (FFID) and the address of your website (in the user agent) to api.feuerwehr.autos. Map images are requested from feuerwehr.autos the same way.
 * When the settings are saved, the plugin requests an API key once and sends the name and address of your website, the selected fire department and the plugin version.
+* Only if you connect your website to feuerwehr.autos: for each published post with a linked incident, the incident number, the post's address, title, excerpt (or the beginning of the content), featured image address and publication date are sent to api.feuerwehr.autos and shown publicly at the incident on feuerwehr.autos. Nothing is sent before connecting, and nothing about visitors.
 * Responses are cached in WordPress (a few minutes, past years one day; map images five minutes).
 * Privacy policy: https://feuerwehr.autos/datenschutz · Imprint: https://feuerwehr.autos/impressum
 
@@ -71,8 +77,16 @@ Yes. Define `EIB_SITE_BASE` in `wp-config.php` or use the filter `eib_site_base`
 7. Block settings in the editor sidebar with live preview.
 8. Linking a post to an incident in the post editor.
 9. The classic widgets in a classic theme.
+10. Connection to feuerwehr.autos with the status of reported posts.
+11. The post editor box shows whether the report is linked on feuerwehr.autos.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: connect the website to feuerwehr.autos (OAuth 2.0 authorization code with PKCE, or a key from the portal)
+* New: published posts with a linked incident are reported to feuerwehr.autos and removed when unpublished, trashed, deleted or unlinked
+* New: sync of all linked posts in batches (respects the API limit), status on the settings page and in the post editor box
+* A revoked connection is detected and shown; the connection key is also used for reading data
 
 = 1.1.0 =
 * New: blocks "Letzte Einsätze", "Laufende Einsätze", "Einsatzstatistik", "Jahresübersicht" and "Einsatzkarte" with settings in the sidebar and a server-rendered preview
