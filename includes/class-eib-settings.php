@@ -221,7 +221,14 @@ class EIB_Settings {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="eib_connect">
 				<?php wp_nonce_field( 'eib_connect' ); ?>
-				<?php submit_button( __( 'Mit feuerwehr.autos verbinden', 'einsatzberichte-oo' ), 'primary', 'submit', false ); ?>
+				<p class="eib-connect-actions" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0;">
+					<?php submit_button( __( 'Mit feuerwehr.autos verbinden', 'einsatzberichte-oo' ), 'primary', 'submit', false ); ?>
+					<a class="button button-secondary" href="<?php echo esc_url( EIB_Incidents::site_url( 'fuer-feuerwehren' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Mehr erfahren', 'einsatzberichte-oo' ); ?></a>
+				</p>
+				<p class="description">
+					<?php esc_html_e( 'Noch kein Feuerwehr-Zugang? Ihr beantragt ihn beim Verbinden mit der Dienstadresse der Feuerwehr und kehrt danach hierher zurück.', 'einsatzberichte-oo' ); ?>
+					<button type="submit" name="direkt" value="1" class="button-link"><?php esc_html_e( 'Schon einen Zugang? Direkt anmelden und verbinden', 'einsatzberichte-oo' ); ?></button>
+				</p>
 			</form>
 			<details style="margin-top: 1em;">
 				<summary><?php esc_html_e( 'Schlüssel von Hand einfügen', 'einsatzberichte-oo' ); ?></summary>

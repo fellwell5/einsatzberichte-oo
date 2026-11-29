@@ -3,7 +3,7 @@
  * Plugin Name:       Einsatzberichte OÖ
  * Plugin URI:        https://github.com/fellwell5/einsatzberichte-oo
  * Description:       Verknüpft Beiträge mit Einsätzen der Feuerwehren in Oberösterreich und zeigt letzte und laufende Einsätze, Statistik, Jahresübersicht und Einsatzkarte als Blöcke, Widgets und Shortcodes. Daten: API von feuerwehr.autos (öffentlicher Einsatzfeed des OÖ Landesfeuerwehrverbandes).
- * Version:           1.2.1
+ * Version:           1.2.2
  * Requires at least: 6.1
  * Requires PHP:      7.4
  * Author:            mount IT GmbH
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EIB_PLUGIN_VERSION', '1.2.1' );
+define( 'EIB_PLUGIN_VERSION', '1.2.2' );
 define( 'EIB_PLUGIN_FILE', __FILE__ );
 define( 'EIB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 

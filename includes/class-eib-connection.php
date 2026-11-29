@@ -118,7 +118,12 @@ class EIB_Connection {
 		return $hosts;
 	}
 
-	/** Schritt 1: code_verifier und state erzeugen und zur Zustimmungsseite weiterleiten. */
+	/**
+	 * Schritt 1: code_verifier und state erzeugen und ins Portal weiterleiten. Standard ist die Seite „Feuerwehr-Zugang
+	 * beantragen“ (/feuerwehr/registrieren?ffid=…) mit der Zustimmungsseite als „weiter“: Wer noch keinen Zugang hat,
+	 * beantragt ihn dort, wer schon einen hat, meldet sich an; danach geht es zur Zustimmung (/verbinden) und mit dem
+	 * Code zurück. „direkt“ führt gleich zur Zustimmung (Anmeldung ohne Registrierung).
+	 */
 	public static function start() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Dafür fehlen die Rechte.', 'einsatzberichte-oo' ), 403 );
@@ -132,19 +137,35 @@ class EIB_Connection {
 				'verifier' => $verifier,
 				'state'    => $state,
 			),
-			15 * MINUTE_IN_SECONDS
+			2 * HOUR_IN_SECONDS // Zeit für Registrierung und Bestätigung per Mail.
 		);
-		$url = add_query_arg(
-			array(
-				'client'                => 'wordpress',
-				'redirect_uri'          => rawurlencode( self::redirect_uri() ),
-				'state'                 => $state,
-				'code_challenge'        => self::challenge( $verifier ),
-				'code_challenge_method' => 'S256',
-				'name'                  => rawurlencode( wp_strip_all_tags( get_bloginfo( 'name' ) ) ),
+		$ffid    = EIB_Incidents::unit();
+		$connect = add_query_arg(
+			array_filter(
+				array(
+					'client'                => 'wordpress',
+					'redirect_uri'          => rawurlencode( self::redirect_uri() ),
+					'state'                 => $state,
+					'code_challenge'        => self::challenge( $verifier ),
+					'code_challenge_method' => 'S256',
+					'name'                  => rawurlencode( wp_strip_all_tags( get_bloginfo( 'name' ) ) ),
+					'ffid'                  => $ffid,
+				)
 			),
 			self::portal_url() . '/verbinden'
 		);
+		$url     = $connect;
+		if ( empty( $_POST['direkt'] ) ) {
+			$url = add_query_arg(
+				array_filter(
+					array(
+						'ffid'   => $ffid,
+						'weiter' => rawurlencode( $connect ),
+					)
+				),
+				self::portal_url() . '/feuerwehr/registrieren'
+			);
+		}
 		wp_safe_redirect( $url );
 		exit;
 	}
