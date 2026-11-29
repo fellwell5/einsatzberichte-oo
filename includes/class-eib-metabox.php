@@ -82,6 +82,7 @@ class EIB_Metabox {
 			<?php endforeach; ?>
 		</select>
 		<p class="description"><?php esc_html_e( 'Einsätze der gewählten Feuerwehr aus diesem und dem letzten Jahr. Ändern unter „EIB-Konfig“.', 'einsatzberichte-oo' ); ?></p>
+		<?php self::report_status( $post ); ?>
 		<?php if ( 1 === (int) get_option( 'eib_ekm_link', 1 ) ) : ?>
 			<p><a class="button" id="eib_ekm" target="_blank" rel="noopener" href="#" aria-disabled="true"><?php esc_html_e( 'EKM für diesen Einsatz erstellen', 'einsatzberichte-oo' ); ?> <span class="dashicons dashicons-external" style="vertical-align: middle;"></span></a></p>
 		<?php endif; ?>
@@ -122,5 +123,44 @@ class EIB_Metabox {
 		} else {
 			delete_post_meta( $post_id, 'eib_enum' );
 		}
+	}
+
+	/**
+	 * Stand der Meldung an feuerwehr.autos.
+	 *
+	 * @param WP_Post $post Beitrag.
+	 */
+	private static function report_status( $post ) {
+		if ( ! EIB_Connection::is_connected() ) {
+			if ( current_user_can( 'manage_options' ) ) {
+				printf(
+					'<p class="description">%s <a href="%s">%s</a></p>',
+					esc_html__( 'Berichte werden nicht an feuerwehr.autos gemeldet.', 'einsatzberichte-oo' ),
+					esc_url( admin_url( 'admin.php?page=' . EIB_Settings::PAGE . '#eib-verbindung' ) ),
+					esc_html__( 'Website verbinden', 'einsatzberichte-oo' )
+				);
+			}
+			return;
+		}
+		$state = get_post_meta( $post->ID, EIB_Reports::META, true );
+		$state = is_array( $state ) ? $state : array();
+		$text  = '';
+		$class = 'description';
+		if ( 'ok' === ( $state['status'] ?? '' ) ) {
+			$text = __( 'Auf feuerwehr.autos beim Einsatz verlinkt.', 'einsatzberichte-oo' );
+		} elseif ( 'fehler' === ( $state['status'] ?? '' ) ) {
+			/* translators: %s: Fehlermeldung von feuerwehr.autos. */
+			$text  = sprintf( __( 'Nicht auf feuerwehr.autos gemeldet: %s', 'einsatzberichte-oo' ), (string) ( $state['meldung'] ?? '' ) );
+			$class = 'description eib-report-error';
+		} elseif ( 'ausstehend' === ( $state['status'] ?? '' ) ) {
+			$text = __( 'Meldung an feuerwehr.autos ausstehend, wird erneut versucht.', 'einsatzberichte-oo' );
+		} else {
+			$text = __( 'Wird beim Veröffentlichen auf feuerwehr.autos beim Einsatz verlinkt.', 'einsatzberichte-oo' );
+		}
+		echo '<p class="' . esc_attr( $class ) . '"' . ( false !== strpos( $class, 'error' ) ? ' style="color: #b32d2e;"' : '' ) . '>' . esc_html( $text );
+		if ( ! empty( $state['einsatz'] ) && 'ok' === $state['status'] ) {
+			echo ' <a href="' . esc_url( $state['einsatz'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Ansehen', 'einsatzberichte-oo' ) . '</a>';
+		}
+		echo '</p>';
 	}
 }

@@ -50,7 +50,11 @@ class EIB_Api {
 			return $data;
 		}
 		if ( 401 === $code ) {
-			delete_option( 'eib_api_key' ); // widerrufen: ohne Schlüssel weiter, beim nächsten Speichern neu anfordern.
+			if ( EIB_Connection::is_connected() ) {
+				EIB_Connection::mark_disconnected( __( 'Der Schlüssel wurde auf feuerwehr.autos widerrufen. Bitte neu verbinden.', 'einsatzberichte-oo' ) );
+			} else {
+				delete_option( 'eib_api_key' ); // widerrufen: ohne Schlüssel weiter, beim nächsten Speichern neu anfordern.
+			}
 		}
 
 		$fallback = get_transient( $stale );
@@ -92,7 +96,7 @@ class EIB_Api {
 	 * die gewählte Feuerwehr und die Plugin-Version.
 	 */
 	public static function ensure_key() {
-		if ( get_option( 'eib_api_key' ) ) {
+		if ( get_option( 'eib_api_key' ) || EIB_Connection::is_connected() ) {
 			return;
 		}
 		$response = wp_remote_post(
@@ -129,12 +133,22 @@ class EIB_Api {
 	private static function headers() {
 		$headers = array(
 			'Accept'     => 'application/json',
-			'User-Agent' => 'einsatzberichte-oo/' . EIB_PLUGIN_VERSION . '; ' . home_url( '/' ),
+			'User-Agent' => self::user_agent(),
 		);
-		$key     = get_option( 'eib_api_key' );
+		$key     = EIB_Connection::key();
+		$key     = '' !== $key ? $key : get_option( 'eib_api_key' );
 		if ( $key ) {
 			$headers['Authorization'] = 'Bearer ' . $key;
 		}
 		return $headers;
+	}
+
+	/**
+	 * User-Agent für alle Anfragen an feuerwehr.autos.
+	 *
+	 * @return string
+	 */
+	public static function user_agent() {
+		return 'einsatzberichte-oo/' . EIB_PLUGIN_VERSION . '; ' . home_url( '/' );
 	}
 }
