@@ -4,7 +4,7 @@ Tags: fire department, incidents, blocks, austria, feuerwehr
 Requires at least: 6.1
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,10 @@ Yes. Define `EIB_SITE_BASE` in `wp-config.php` or use the filter `eib_site_base`
 11. The post editor box shows whether the report is linked on feuerwehr.autos.
 
 == Changelog ==
+
+= 1.2.2 =
+* Connecting starts on the feuerwehr.autos page to request access for your fire department (preselected), then continues to the consent page; existing users can sign in directly
+* New "Mehr erfahren" button with information for fire departments
 
 = 1.2.1 =
 * Tested with WordPress 7.2
