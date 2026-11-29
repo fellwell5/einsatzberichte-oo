@@ -3,7 +3,7 @@
  * Plugin Name:       Einsatzberichte OÖ
  * Plugin URI:        https://github.com/fellwell5/einsatzberichte-oo
  * Description:       Verknüpft Beiträge mit Einsätzen der Feuerwehren in Oberösterreich und zeigt letzte und laufende Einsätze, Statistik, Jahresübersicht und Einsatzkarte als Blöcke, Widgets und Shortcodes. Daten: API von feuerwehr.autos (öffentlicher Einsatzfeed des OÖ Landesfeuerwehrverbandes).
- * Version:           1.2.2
+ * Version:           1.2.3
  * Requires at least: 6.1
  * Requires PHP:      7.4
  * Author:            mount IT GmbH
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EIB_PLUGIN_VERSION', '1.2.2' );
+define( 'EIB_PLUGIN_VERSION', '1.2.3' );
 define( 'EIB_PLUGIN_FILE', __FILE__ );
 define( 'EIB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -49,6 +49,7 @@ require_once EIB_PLUGIN_DIR . 'includes/class-eib-settings.php';
 require_once EIB_PLUGIN_DIR . 'includes/class-eib-metabox.php';
 require_once EIB_PLUGIN_DIR . 'includes/class-eib-overview.php';
 require_once EIB_PLUGIN_DIR . 'includes/class-eib-blocks.php';
+require_once EIB_PLUGIN_DIR . 'includes/class-eib-upgrade.php';
 require_once EIB_PLUGIN_DIR . 'includes/widgets/fields.php';
 require_once EIB_PLUGIN_DIR . 'includes/widgets/class-eib-widget-last.php';
 require_once EIB_PLUGIN_DIR . 'includes/widgets/class-eib-widget-running.php';
@@ -63,6 +64,7 @@ EIB_Settings::init();
 EIB_Metabox::init();
 EIB_Overview::init();
 EIB_Blocks::init();
+EIB_Upgrade::init();
 
 add_action(
 	'widgets_init',
@@ -81,10 +83,12 @@ register_uninstall_hook( __FILE__, 'eib_uninstall' );
  * erhalten, ebenso die gemeldeten Berichte auf feuerwehr.autos (Widerruf im Portal).
  */
 function eib_uninstall() {
-	foreach ( array( 'eib_feuerwehr', 'eib_jahres_stats', 'eib_ekm_link', 'eib_api_key', 'eib_cache_generation', 'eib_connection', 'eib_reports_queue', 'eib_reports_last_sync' ) as $option ) {
+	foreach ( array( 'eib_feuerwehr', 'eib_jahres_stats', 'eib_ekm_link', 'eib_api_key', 'eib_cache_generation', 'eib_connection', 'eib_reports_queue', 'eib_reports_last_sync', 'eib_version' ) as $option ) {
 		delete_option( $option );
 	}
 	wp_clear_scheduled_hook( 'eib_reports_batch' );
+	wp_clear_scheduled_hook( 'eib_after_update' );
+	delete_metadata( 'user', 0, 'eib_notice_verbinden_ausgeblendet', '', true );
 	delete_post_meta_by_key( 'eib_bericht' );
 	EIB_Map::delete_files();
 }

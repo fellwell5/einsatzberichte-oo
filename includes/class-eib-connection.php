@@ -69,6 +69,7 @@ class EIB_Connection {
 		unset( $connection['schluessel'] );
 		$connection['getrennt'] = $reason;
 		update_option( self::OPTION, $connection, false );
+		delete_metadata( 'user', 0, EIB_Upgrade::DISMISSED, '', true ); // Hinweis „neu verbinden“ wieder zeigen.
 	}
 
 	/**
@@ -242,6 +243,7 @@ class EIB_Connection {
 		}
 		check_admin_referer( 'eib_disconnect' );
 		delete_option( self::OPTION );
+		update_user_meta( get_current_user_id(), EIB_Upgrade::DISMISSED, 1 ); // bewusst getrennt: nicht erinnern.
 		EIB_Reports::clear_queue();
 		self::finish( 'getrennt' );
 	}
