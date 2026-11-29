@@ -44,7 +44,9 @@ class EIB_Render {
 	 * Lädt den Stil schon im Kopf der Seite, wenn absehbar ist, dass er gebraucht wird (sonst erst beim Ausgeben).
 	 */
 	public static function maybe_enqueue() {
-		$widgets = array( 'eib_widget_last', 'eib_widget_lfd', 'eib_widget_stats', 'eib_widget_map' );
+		// Block-Themes zeigen klassische Seitenleisten nicht an; Widgets aus einem früheren Theme bleiben dort aber
+		// „aktiv“. Wird ein Widget doch ausgegeben (Block „Legacy-Widget“), lädt wrap() den Stil beim Rendern.
+		$widgets = wp_is_block_theme() ? array() : array( 'eib_widget_last', 'eib_widget_lfd', 'eib_widget_stats', 'eib_widget_map' );
 		foreach ( $widgets as $widget ) {
 			if ( is_active_widget( false, false, $widget ) ) {
 				wp_enqueue_style( self::STYLE );
